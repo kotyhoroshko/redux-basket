@@ -11,9 +11,7 @@ export async function getProducts() {
     }
 
     selectedProducts = [...new Set(selectedProducts)]
-    selectedProducts = selectedProducts.map(({ albumId, ...rest }) => ({ ...rest, price: albumId, discount:0 }));
-    
-    // console.log('getProducts - selectedProducts:', selectedProducts);
+    selectedProducts = selectedProducts.map(({ albumId, ...rest }) => ({ ...rest, price: albumId, discount:0, superDiscount: { enabled: false, qty: 0, discount: 0 }  }));
 
     return selectedProducts ;
 }

@@ -1,36 +1,52 @@
 import { configureStore, createSlice } from '@reduxjs/toolkit'
 
+const discounts = {
+    first: .3,
+    second: .25,
+    fifth: .5,
+    super: .45,
+    superQty: 10
+}
+
 function isProductInCart(product, cart) {
     return cart.some(item => item.id === product.id);
 }
 
-function increaseProductQty(product) {
-    product.qty++;
-}
-
 function countTotalPrice(productsList) {
     handleDiscount(productsList)
-    return productsList.reduce((total, product) => total + (product.price * product.qty * (1 - product.discount || 0)), 0).toFixed(2);
+    return productsList.reduce((total, product) => total + countProductTotalPrice(product), 0).toFixed(2);
+}
+
+function countProductTotalPrice(product) {
+    if (!product.superDiscount.enabled) {
+        return product.price * product.qty * (1 - product.discount)
+    }
+    return countPriceWithSuperDiscount(product);
+}
+
+function countPriceWithSuperDiscount(product) {
+    let productTotlaPrice = product.price * discounts.superQty * (1 - product.discount);
+    productTotlaPrice += (product.qty - discounts.superQty) * product.price * (1 - discounts.super);
+    return productTotlaPrice;
 }
 
 function handleDiscount(cart) {
-    // console.log('----',cart[0].discount)
-        cart.forEach(product => { product.discount = .1 })
-        cart[0] && (cart[0].discount = .3)
-        cart[1] && (cart[1].discount = .25)
-        cart[4] && (cart[4].discount = .5)
-        handleSuperDiscount(cart)
-    }
+    cart.forEach(product => { product.discount = .1 })
+    cart[0] && (cart[0].discount = discounts.first)
+    cart[1] && (cart[1].discount = discounts.second)
+    cart[4] && (cart[4].discount = discounts.fifth)
+    handleSuperDiscount(cart)
+}
 
 function handleSuperDiscount(cart) {
     cart.forEach(product => {
-        if (product.qty > 10) {
-            product.superDiscount = true;
+        if (product.qty > discounts.superQty) {
+            product.superDiscount.enabled = true;
+            product.superDiscount.qty = product.qty - discounts.superQty;
+            product.superDiscount.discount = discounts.super;
         }
     });
 }
-
-// cart.forEach(product => { product.qty >10 ? product.discount = .45 : null })
 
 
 const basketSlice = createSlice({
@@ -40,29 +56,24 @@ const basketSlice = createSlice({
         addToBasket: (state, action) => {
             let currentProduct = state.cart.find(item => item.id === action.payload.id);
             isProductInCart(action.payload, state.cart) ?
-                increaseProductQty(currentProduct) :
+                currentProduct.qty++ :
                 state.cart.push({ ...action.payload, qty: 1 })
             state.totalPrice = countTotalPrice(state.cart);
         },
         removeFromBascet: (state, action) => {
             let currentProduct = state.cart.find(item => item.id === action.payload.id);
             currentProduct.qty--;
-            if (currentProduct.qty < 1) {
-                state.cart = state.cart.filter(item => item.id !== action.payload.id)
-            }
+            currentProduct.qty <= discounts.superQty ?
+                currentProduct.superDiscount.enabled = false : null;
+            currentProduct.qty < 1 ?
+                state.cart = state.cart.filter(item => item.id !== action.payload.id) : null;
             state.totalPrice = countTotalPrice(state.cart);
         },
         removeTotalyFromBascet: (state, action) => {
             let currentProduct = state.cart.find(item => item.id === action.payload.id);
             currentProduct.qty = 0;
+            currentProduct.superDiscount.enabled = false;
             state.cart = state.cart.filter(item => item.id !== action.payload.id)
-            state.totalPrice = countTotalPrice(state.cart);
-        },
-        addSuperDiscount: (state, action) => {
-            console.log(product)
-            
-            state.cart.push()
-
             state.totalPrice = countTotalPrice(state.cart);
         }
     }
@@ -70,18 +81,6 @@ const basketSlice = createSlice({
 
 export const { addToBasket } = basketSlice.actions
 
-// function addSuperDiscount(produc) {
-//     // let productWithSuperDiscount = product
-
-//     console.log(basketSlice.getInitialState())
-//     console.log('fdfdfdf',basketSlice.getState().)
-
-//     // productWithSuperDiscount.qty = product.qty - 10
-//     // productWithSuperDiscount.discount = .45
-
-
-
-// }
 
 let productsSlice = createSlice({
     name: 'products',

@@ -141,6 +141,9 @@ p {
   width: 100%;
   height: auto;
   border-radius: 4px;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;background: #e5e5e5;
 }
 
 .product-card__price,
@@ -185,7 +188,7 @@ p {
 }
 
 .basket-product-card:nth-child(odd) {
-  background: rgba(155, 155, 155, 0.1);
+  background: rgba(155, 155, 155, 0.05);
 }
 
 .basket-product-card img {
@@ -290,4 +293,10 @@ p {
   background-color: rgba(155, 155, 155, 0.2);
   border: none;
   cursor: pointer;
+}
+
+div.basket-product-card--super-discount {
+  justify-content: flex-end;
+  border: 1px solid var(--accent-border);
+  background: var(--accent-bg);
 }

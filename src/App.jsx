@@ -1,11 +1,11 @@
 
 import './css/App.css'
 import Home from './pages/Home'
-import Basket from './components/Basket'
+import Basket from './pages/Basket'
 import MiniBasket from './components/MiniBasket'
 import { Routes, Route, Link } from 'react-router-dom'
 
-function App() {
+function App() {     
 
   return (
     <>
