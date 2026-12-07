@@ -43,9 +43,6 @@ function Basket() {
     return totalProductPrice;
   }
 
-
-
-
   if (!cart.length) {
     return (
       <section id="center" className='basket'>
@@ -57,7 +54,7 @@ function Basket() {
   return (
     <section id="center" className='basket'>
       <h1>Basket</h1>
-      <div className="products-container">
+      <div className="basket-products-container">
         {cart.map((product, index) => (
           <>
             {product.superDiscount.enabled ? (
@@ -78,8 +75,8 @@ function Basket() {
                   <p className="basket-product-card__price">${countPriceWithSuperDiscount(product)}</p>
                 </div>
                 <div className="basket-product-card basket-product-card--super-discount">
-                  <p className="basket-product-card__title"><b>SuperDiscount</b></p>
-                  <button className="basket-product-card__add-to-cart" onClick={() => removeProductTotaly(product)}>Remove</button>
+                  <p className="basket-product-card__super-logo">SUPER<br/>Discount</p>
+                  <p className="basket-product-card__title">{product.title}</p>
                   <button className="basket-product-card__add" onClick={() => removeOne(product)}>-</button>
                   <p className="basket-product-card__qty">{product.superDiscount.qty + 'x'}</p>
                   <button className="basket-product-card__add" onClick={() => addOne(product)}>+</button>
